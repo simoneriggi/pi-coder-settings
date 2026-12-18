@@ -1,0 +1,49 @@
+{
+  "$schema": "https://pi.dev",
+  "providers": {
+    "ollama-remote-1": {
+      "baseUrl": "http://XXX:11434/v1",
+      "api": "openai-completions",
+      "apiKey": "ollama",
+      "compat": {
+        "supportsDeveloperRole": false,
+        "supportsReasoningEffort": false
+      },
+      "models": [
+        {
+          "id": "qwen3-coder:latest",
+          "name": "qwen3-coder:30B",
+          "contextWindow": 160000,
+          "maxTokens": 32768
+        }
+      ]
+    },
+    "ollama-remote-2": {
+      "baseUrl": "http://XXX:11434/v1",
+      "api": "openai-completions",
+      "apiKey": "ollama",
+      "compat": {
+        "supportsDeveloperRole": false,
+        "supportsReasoningEffort": true
+      },
+      "models": [
+        {
+          "id": "qwen3.8-flash-next:ud-q4_k_xl",
+          "name": "qwen3.8-flash-next",
+          "reasoning": true,
+          "input": ["text", "image"],
+          "contextWindow": 262144,
+          "maxTokens": 98304,
+          "thinkingLevelMap": {
+            "off": "none",
+            "minimal": null,
+            "low": "low",
+            "medium": "medium",
+            "high": "max",
+            "xhigh": "max"
+          }
+        }
+      ]
+    }
+  }
+}
