@@ -144,5 +144,64 @@ config.keys = {
   { key = 'PageDown', mods = 'CTRL|SHIFT', action = act.MoveTabRelative(1) },
 }
 
-return config
+-- 5. Mouse: left-select copies, right-click opens a small Copy / Paste popup
+--    at the mouse pointer (uses rofi: sudo apt install rofi).
+--    The selection is read before the popup opens, so it is not lost.
+local function apply_choice(window, pane, choice, sel)
+  if choice == 'Copy' then
+    window:copy_to_clipboard(sel, 'ClipboardAndPrimarySelection')
+  elseif choice == 'Paste' then
+    window:perform_action(act.PasteFrom 'Clipboard', pane)
+  elseif choice == 'Copy & Paste' then
+    window:copy_to_clipboard(sel, 'ClipboardAndPrimarySelection')
+    pane:send_paste(sel)
+  end
+end
 
+local function right_click_menu(window, pane)
+  local sel = window:get_selection_text_for_pane(pane)
+  local has_sel = sel ~= nil and sel ~= ''
+
+  local items = has_sel and 'Copy\\nPaste\\nCopy & Paste' or 'Paste'
+  local lines = has_sel and 3 or 1
+
+  -- rofi "-m -3" = open at the mouse pointer, like a normal context menu
+  local cmd = string.format(
+    "printf '%s\\n' | rofi -dmenu -i -m -3 -p '' -no-custom "
+      -- single left click accepts the entry (rofi default needs a double click)
+      .. "-me-select-entry '' -me-accept-entry 'MousePrimary' "
+      .. "-theme-str 'window { width: 11em; } listview { lines: %d; }'",
+    items, lines
+  )
+
+  local ok, stdout = wezterm.run_child_process { 'sh', '-c', cmd }
+  if not ok or not stdout then
+    return
+  end
+  local choice = stdout:gsub('%s+$', '')
+  apply_choice(window, pane, choice, sel)
+end
+
+config.mouse_bindings = {
+  -- Left drag/select: on release, copy to clipboard (single click still opens links)
+  {
+    event = { Up = { streak = 1, button = 'Left' } },
+    mods = 'NONE',
+    action = act.CompleteSelectionOrOpenLinkAtMouseCursor 'ClipboardAndPrimarySelection',
+  },
+  -- Right click in the normal shell
+  {
+    event = { Down = { streak = 1, button = 'Right' } },
+    mods = 'NONE',
+    action = wezterm.action_callback(right_click_menu),
+  },
+  -- Right click also inside apps that capture the mouse (pi, vim, htop...)
+  {
+    event = { Down = { streak = 1, button = 'Right' } },
+    mods = 'NONE',
+    mouse_reporting = true,
+    action = wezterm.action_callback(right_click_menu),
+  },
+}
+
+return config
