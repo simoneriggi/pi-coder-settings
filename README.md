@@ -7,7 +7,14 @@ Place files in `config/pi` in `~/pi/agent`
 
 ## wezterm
 
-Place `config/wezterm/.wezterm.lua` in your home directory
+- Install wezterm & rofi
+
+```bash
+sudo apt install wezterm
+sudo apt install rofi
+```
+
+- Place `config/wezterm/.wezterm.lua` in your home directory
 
 ## Running pi read-only
 
