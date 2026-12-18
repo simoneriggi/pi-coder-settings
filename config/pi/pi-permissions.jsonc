@@ -1,0 +1,75 @@
+{
+  "defaultPolicy": { 
+  	"tools": "ask", 
+  	"bash": "ask", 
+  	"mcp": "ask", 
+  	"skills": "ask", 
+  	"special": "ask" 
+  },
+
+  "tools": {
+    "read": "allow", 
+    "grep": "allow", 
+    "find": "allow", 
+    "ls": "allow",
+    "bash": "ask",          // default for commands not matched below
+    "write": "deny",        // no direct file editing
+    "edit": "deny"
+  },
+
+  "special": {
+    "external_directory": "deny",   // file tools can't reach outside the project
+    "doom_loop": "deny"
+  },
+
+  "bash": {
+    // ---------- 1. Read-only allowlist ----------
+    "pwd": "allow",
+    "ls": "allow",        "ls *": "allow",
+    "tree": "allow",      "tree *": "allow",
+    "cat *": "allow",     "head *": "allow",   "tail *": "allow",
+    "wc *": "allow",      "file *": "allow",   "stat *": "allow",
+    "du *": "allow",      "diff *": "allow",
+    "grep *": "allow",    "rg *": "allow",     "find *": "allow",
+    "sort *": "allow",    "uniq *": "allow",   "cut *": "allow",   "jq *": "allow",
+
+    "git status": "allow",   "git status *": "allow",
+    "git diff": "allow",     "git diff *": "allow",
+    "git log": "allow",      "git log *": "allow",
+    "git show": "allow",     "git show *": "allow",
+    "git branch": "allow",   "git branch -a": "allow",  "git branch -v": "allow",  "git branch -vv": "allow",
+    "git blame *": "allow",  "git ls-files": "allow",   "git ls-files *": "allow",
+    "git rev-parse *": "allow", "git remote -v": "allow", "git tag": "allow", "git tag -l*": "allow",
+
+    // Interpreters: always ask, so you can review the script first
+    // (change to "deny" for a hard block)
+    "python *": "ask", "python3 *": "ask", "node *": "ask", "Rscript *": "ask", "make*": "ask",
+
+    // ---------- 2. Hard denies (declared last → they win) ----------
+    // chaining / substitution / variables: stops "git status; rm -rf x"
+    "*;*": "deny", "*&&*": "deny", "*||*": "deny", "*`*": "deny", "*$*": "deny",
+    // writing through redirection
+    "*>*": "deny", "*tee *": "deny",
+    // deleting / moving / editing files
+    "*rm *": "deny", "*rmdir*": "deny", "*unlink*": "deny", "*shred*": "deny",
+    "*mv *": "deny", "*cp *": "deny", "*touch *": "deny", "*mkdir*": "deny",
+    "*truncate*": "deny", "*dd *": "deny", "*ln *": "deny",
+    "*chmod*": "deny", "*chown*": "deny", "*sed -i*": "deny", "*perl -i*": "deny",
+    "find *-delete*": "deny", "find *-exec*": "deny", "find *-ok*": "deny", "find *-fprint*": "deny",
+    "*xargs*": "deny",
+    // running shell scripts blindly
+    "bash *": "deny", "sh *": "deny", "zsh *": "deny", "./*": "deny", "source *": "deny", ". *": "deny",
+    "*|*sh*": "deny", "*|*python*": "deny", "*|*perl*": "deny", "*|*node*": "deny",
+    "*sudo *": "deny",
+    // git: anything that changes the repo or a remote
+    "git add*": "deny", "git commit*": "deny", "git push*": "deny", "git pull*": "deny",
+    "git fetch*": "deny", "git merge*": "deny", "git rebase*": "deny", "git reset*": "deny",
+    "git checkout*": "deny", "git switch*": "deny", "git restore*": "deny", "git clean*": "deny",
+    "git stash*": "deny", "git rm*": "deny", "git mv*": "deny", "git revert*": "deny",
+    "git cherry-pick*": "deny", "git tag -d*": "deny", "git branch -d*": "deny",
+    "git branch -D*": "deny", "git branch -m*": "deny", "git branch -M*": "deny",
+    "git branch --delete*": "deny", "git config*": "deny", "git remote add*": "deny",
+    // stay inside the project: no absolute, home or parent paths
+    "* /*": "deny", "* ~*": "deny", "*../*": "deny"
+  }
+}
